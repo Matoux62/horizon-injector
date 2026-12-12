@@ -16,3 +16,4 @@ target_compile_definitions(horizon_options INTERFACE
 
 add_subdirectory(core)
 add_subdirectory(cli)
+add_subdirectory(testdll)

@@ -1,0 +1,2 @@
+add_library(horizon_testdll SHARED dllmain.cpp)
+target_link_libraries(horizon_testdll PRIVATE horizon_options)

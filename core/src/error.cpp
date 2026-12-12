@@ -1,0 +1,69 @@
+#include <horizon/error.hpp>
+
+#include <format>
+
+namespace horizon {
+
+std::wstring_view to_string(Step step) noexcept
+{
+    switch (step) {
+        case Step::OpenProcess: return L"OpenProcess";
+    }
+    return L"Unknown";
+}
+
+namespace {
+
+std::wstring message_from_code(DWORD code)
+{
+    LPWSTR buffer = nullptr;
+    const DWORD length = FormatMessageW(
+        FORMAT_MESSAGE_ALLOCATE_BUFFER
+            | FORMAT_MESSAGE_FROM_SYSTEM
+            | FORMAT_MESSAGE_IGNORE_INSERTS,
+        nullptr,
+        code,
+        MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT),
+        reinterpret_cast<LPWSTR>(&buffer),
+        0,
+        nullptr);
+
+    if (length == 0 || buffer == nullptr) {
+        if (buffer != nullptr) {
+            LocalFree(buffer);
+        }
+        return L"(no message available)";
+    }
+
+    std::wstring message(buffer, length);
+    LocalFree(buffer);
+
+    while (!message.empty()
+           && (message.back() == L'\r' || message.back() == L'\n')) {
+        message.pop_back();
+    }
+    return message;
+}
+
+}
+
+Error::Error(Step step, DWORD code)
+{
+    step_ =  step;
+    code_ = code;
+    message_ = message_from_code(code);
+}
+
+std::wstring Error::format() const
+{
+    return std::wstring(to_string(step_))
+        + L" failed (error " + std::to_wstring(code_)
+        + L"): " + message_;
+}
+
+Error last_error(Step step)
+{
+    return Error(step, GetLastError());
+}
+
+}

@@ -54,6 +54,18 @@ int wmain(int argc, wchar_t* argv[])
         }
         return 0;
     }
+    if (argc == 3 && std::wstring_view(argv[1]) == L"--modules") {
+        DWORD pid = static_cast<DWORD>(_wtoi(argv[2]));
+        auto result = horizon::list_modules(pid);
+        if (!result) {
+            std::wcerr << result.error().format() << L"\n";
+            return 1;
+        }
+        for (const auto& module : *result) {
+            std::wcout << module.base << L"\t" << module.name << L"\n";
+        }
+        return 0;
+    }
 
     print_usage();
 }

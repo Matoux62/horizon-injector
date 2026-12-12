@@ -12,6 +12,7 @@ enum class Step
     OpenProcess,
     CreateSnapshot,
     ProcessEnum,
+    ModuleEnum,
 };
 
 std::wstring_view to_string(Step step) noexcept;

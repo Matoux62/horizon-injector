@@ -1,0 +1,2 @@
+add_executable(horizon_cli main.cpp)
+target_link_libraries(horizon_cli PRIVATE horizon_core horizon_options)

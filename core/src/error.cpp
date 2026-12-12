@@ -7,7 +7,9 @@ namespace horizon {
 std::wstring_view to_string(Step step) noexcept
 {
     switch (step) {
-        case Step::OpenProcess: return L"OpenProcess";
+        case Step::OpenProcess:    return L"OpenProcess";
+        case Step::CreateSnapshot: return L"CreateToolhelp32Snapshot";
+        case Step::ProcessEnum:    return L"Process32";
     }
     return L"Unknown";
 }

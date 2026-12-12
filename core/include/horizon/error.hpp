@@ -10,6 +10,8 @@ namespace horizon{
 enum class Step
 {
     OpenProcess,
+    CreateSnapshot,
+    ProcessEnum,
 };
 
 std::wstring_view to_string(Step step) noexcept;

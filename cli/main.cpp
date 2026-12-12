@@ -1,9 +1,11 @@
+#include <horizon/process.hpp>
 #include <horizon/version.hpp>
 
 #include <fcntl.h>
 #include <io.h>
 #include <cstdio>
 #include <iostream>
+#include <string_view>
 
 namespace {
 
@@ -19,11 +21,22 @@ void print_usage()
 
 }
 
-int wmain(int, wchar_t*[])
+int wmain(int argc, wchar_t* argv[])
 {
     _setmode(_fileno(stdout), _O_U16TEXT);
     _setmode(_fileno(stderr), _O_U16TEXT);
 
+    if (argc == 2 && std::wstring_view(argv[1]) == L"--list") {
+        auto result = horizon::list_processes();
+        if (!result) {
+            std::wcerr << result.error().format() << L"\n";
+            return 1;
+        }
+        for (const auto& process : *result) {
+            std::wcout << process.pid << L"\t" << process.name << L"\n";
+        }
+        return 0;
+    }
+
     print_usage();
-    return 0;
 }

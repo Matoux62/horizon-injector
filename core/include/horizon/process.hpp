@@ -17,4 +17,6 @@ struct ProcessInfo {
 
 std::expected<std::vector<ProcessInfo>, Error> list_processes();
 
+std::vector<DWORD> find_pids(const std::vector<ProcessInfo>& processes, std::wstring_view name);
+
 }

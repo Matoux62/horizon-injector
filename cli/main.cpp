@@ -16,7 +16,8 @@ void print_usage()
         << L"Usage:\n"
         << L"  horizon_cli <process.exe | --pid N> <path\\to\\file.dll>\n"
         << L"  horizon_cli --list\n"
-        << L"  horizon_cli --help\n";
+        << L"  horizon_cli --help\n"
+        << L"  horizon_cli --find <process.exe>\n";
 }
 
 }
@@ -34,6 +35,22 @@ int wmain(int argc, wchar_t* argv[])
         }
         for (const auto& process : *result) {
             std::wcout << process.pid << L"\t" << process.name << L"\n";
+        }
+        return 0;
+    }
+    if (argc == 3 && std::wstring_view(argv[1]) == L"--find") {
+        auto result = horizon::list_processes();
+        if (!result) {
+            std::wcerr << result.error().format() << L"\n";
+            return 1;
+        }
+        auto pids = horizon::find_pids(*result, argv[2]);
+        if (pids.empty()) {
+            std::wcout << L"no process named " << argv[2] << L"\n";
+            return 1;
+        }
+        for (DWORD pid : pids) {
+            std::wcout << pid << L"\n";
         }
         return 0;
     }

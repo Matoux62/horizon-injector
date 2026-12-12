@@ -28,4 +28,27 @@ std::expected<std::vector<ProcessInfo>, Error> list_processes()
     return processes;
 }
 
+namespace {
+
+bool iequals(std::wstring_view a, std::wstring_view b)
+{
+    return CompareStringOrdinal(
+        a.data(), static_cast<int>(a.size()),
+        b.data(), static_cast<int>(b.size()),
+        TRUE) == CSTR_EQUAL;
+}
+
+}
+
+std::vector<DWORD> find_pids(const std::vector<ProcessInfo>& processes, std::wstring_view name)
+{
+    std::vector<DWORD> pids;
+    for (const auto& process : processes) {
+        if (iequals(process.name, name)) {
+            pids.push_back(process.pid);
+        }
+    }
+    return pids;
+}
+
 }

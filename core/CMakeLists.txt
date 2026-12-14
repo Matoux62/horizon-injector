@@ -2,6 +2,7 @@ add_library(horizon_core STATIC
     src/version.cpp
     src/error.cpp
     src/process.cpp
+    src/dll.cpp
 )
 target_include_directories(horizon_core PUBLIC include)
 target_compile_features(horizon_core PUBLIC cxx_std_23)

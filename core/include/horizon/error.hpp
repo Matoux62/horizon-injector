@@ -13,15 +13,15 @@ enum class Step
     CreateSnapshot,
     ProcessEnum,
     ModuleEnum,
+    ResolveDllPath,
 };
-
-std::wstring_view to_string(Step step) noexcept;
 
 std::wstring_view to_string(Step step) noexcept;
 
 class Error {
 public:
     Error(Step step, DWORD code);
+    Error(Step step, std::wstring message);
 
     Step step() const noexcept { return step_; }
     DWORD code() const noexcept { return code_; }

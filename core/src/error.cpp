@@ -11,6 +11,7 @@ std::wstring_view to_string(Step step) noexcept
         case Step::CreateSnapshot: return L"CreateToolhelp32Snapshot";
         case Step::ProcessEnum:    return L"Process32";
         case Step::ModuleEnum:    return L"Module32";
+        case Step::ResolveDllPath: return L"ResolveDllPath";
     }
     return L"Unknown";
 }
@@ -57,8 +58,16 @@ Error::Error(Step step, DWORD code)
     message_ = message_from_code(code);
 }
 
+Error::Error(Step step, std::wstring message)
+    : step_(step), code_(0), message_(std::move(message))
+{
+}
+
 std::wstring Error::format() const
 {
+    if (code_ == 0) {
+        return std::wstring(to_string(step_)) + L": " + message_;
+    }
     return std::wstring(to_string(step_))
         + L" failed (error " + std::to_wstring(code_)
         + L"): " + message_;

@@ -12,6 +12,13 @@ std::wstring_view to_string(Step step) noexcept
         case Step::ProcessEnum:    return L"Process32";
         case Step::ModuleEnum:    return L"Module32";
         case Step::ResolveDllPath: return L"ResolveDllPath";
+        case Step::AllocateMemory: return L"VirtualAllocEx";
+        case Step::WriteMemory:    return L"WriteProcessMemory";
+        case Step::FindLoadLibrary: return L"GetProcAddress";
+        case Step::CreateThread:   return L"CreateRemoteThread";
+        case Step::WaitThread:     return L"WaitForSingleObject";
+        case Step::GetExitCode:    return L"GetExitCodeThread";
+        case Step::LoadDll:        return L"LoadLibraryW";
     }
     return L"Unknown";
 }

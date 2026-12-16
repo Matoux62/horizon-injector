@@ -14,6 +14,13 @@ enum class Step
     ProcessEnum,
     ModuleEnum,
     ResolveDllPath,
+    AllocateMemory,
+    WriteMemory,
+    FindLoadLibrary,
+    CreateThread,
+    WaitThread,
+    GetExitCode,
+    LoadDll,
 };
 
 std::wstring_view to_string(Step step) noexcept;

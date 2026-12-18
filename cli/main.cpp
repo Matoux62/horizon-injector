@@ -1,7 +1,4 @@
-#include <horizon/dll.hpp>
-#include <horizon/process.hpp>
-#include <horizon/version.hpp>
-#include <horizon/injector.hpp>
+#include <horizon/horizon.hpp>
 
 #include <fcntl.h>
 #include <io.h>
@@ -102,7 +99,7 @@ int run_list()
     return 0;
 }
 
-// Validates the DLL path, then injects the DLL into the target process.
+// Injects the DLL into the target process and prints the result.
 // Takes:   pid - the target process; dll_argument - the DLL path typed by the user.
 // Returns: the exit code: 0 if the DLL was loaded, 1 otherwise.
 int run_inject(DWORD pid, std::wstring_view dll_argument)

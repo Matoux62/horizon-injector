@@ -1,6 +1,7 @@
 #include <horizon/injector.hpp>
-#include <horizon/unique_handle.hpp>
-#include <horizon/dll.hpp>
+
+#include "dll.hpp"
+#include "unique_handle.hpp"
 
 #include <string>
 

@@ -2,6 +2,7 @@ add_library(horizon_core STATIC
     src/version.cpp
     src/error.cpp
     src/process.cpp
+    src/module.cpp
     src/dll.cpp
     src/injector.cpp
 )

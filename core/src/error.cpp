@@ -27,19 +27,23 @@ std::wstring_view to_string(Step step) noexcept
 
 namespace {
 
-std::wstring message_from_code(DWORD code)
+DWORD format_system_message(DWORD code, DWORD language, LPWSTR& buffer)
 {
-    LPWSTR buffer = nullptr;
-    const DWORD length = FormatMessageW(
+    return FormatMessageW(
         FORMAT_MESSAGE_ALLOCATE_BUFFER
             | FORMAT_MESSAGE_FROM_SYSTEM
             | FORMAT_MESSAGE_IGNORE_INSERTS,
-        nullptr,
-        code,
-        MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT),
-        reinterpret_cast<LPWSTR>(&buffer),
-        0,
-        nullptr);
+        nullptr, code, language,
+        reinterpret_cast<LPWSTR>(&buffer), 0, nullptr);
+}
+
+std::wstring message_from_code(DWORD code)
+{
+    LPWSTR buffer = nullptr;
+    DWORD length = format_system_message(code, MAKELANGID(LANG_ENGLISH, SUBLANG_ENGLISH_US), buffer);
+    if (length == 0) {
+        length = format_system_message(code, MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT), buffer);
+    }
 
     if (length == 0 || buffer == nullptr) {
         if (buffer != nullptr) {

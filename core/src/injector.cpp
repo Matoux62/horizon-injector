@@ -56,6 +56,10 @@ std::expected<void, Error> inject_dll(DWORD pid, const std::filesystem::path& dl
             return std::unexpected(Error(Step::OpenProcess,
                 L"access denied, try running Horizon as administrator"));
         }
+        if (error.code() == ERROR_INVALID_PARAMETER) {
+            return std::unexpected(Error(Step::OpenProcess,
+                L"no process with this PID, it may have been closed"));
+        }
         return std::unexpected(error);
     }
 

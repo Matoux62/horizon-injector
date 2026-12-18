@@ -51,7 +51,12 @@ std::expected<void, Error> inject_dll(DWORD pid, const std::filesystem::path& dl
             | PROCESS_VM_OPERATION | PROCESS_VM_WRITE | PROCESS_VM_READ,
         FALSE, pid));
     if (!process) {
-        return std::unexpected(last_error(Step::OpenProcess));
+        const Error error = last_error(Step::OpenProcess);
+        if (error.code() == ERROR_ACCESS_DENIED) {
+            return std::unexpected(Error(Step::OpenProcess,
+                L"access denied, try running Horizon as administrator"));
+        }
+        return std::unexpected(error);
     }
 
     const auto x64_process = is_x64_process(process.get());

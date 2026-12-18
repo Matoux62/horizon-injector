@@ -1,6 +1,7 @@
 #pragma once
 
 #include <expected>
+#include <filesystem>
 #include <string>
 #include <vector>
 
@@ -12,6 +13,7 @@ namespace horizon {
 
 struct ModuleInfo {
     std::wstring name;
+    std::filesystem::path path;
     void* base = nullptr;
 };
 

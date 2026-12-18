@@ -19,6 +19,7 @@ std::wstring_view to_string(Step step) noexcept
         case Step::WaitThread:     return L"WaitForSingleObject";
         case Step::GetExitCode:    return L"GetExitCodeThread";
         case Step::LoadDll:        return L"LoadLibraryW";
+        case Step::CheckModules:   return L"CheckModules";
     }
     return L"Unknown";
 }

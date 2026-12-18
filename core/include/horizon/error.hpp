@@ -21,6 +21,7 @@ enum class Step
     WaitThread,
     GetExitCode,
     LoadDll,
+    CheckModules,
 };
 
 std::wstring_view to_string(Step step) noexcept;

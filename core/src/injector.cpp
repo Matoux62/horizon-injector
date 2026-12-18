@@ -1,15 +1,32 @@
 #include <horizon/injector.hpp>
 
 #include "dll.hpp"
+#include "module.hpp"
 #include "unique_handle.hpp"
 
 #include <string>
+#include <system_error>
 
 namespace horizon {
 
 namespace {
 
 constexpr DWORD load_timeout_ms = 10'000;
+
+std::expected<bool, Error> is_loaded(DWORD pid, const std::filesystem::path& dll_path)
+{
+    const auto modules = list_modules(pid);
+    if (!modules) {
+        return std::unexpected(modules.error());
+    }
+    for (const auto& module : *modules) {
+        std::error_code ec;
+        if (std::filesystem::equivalent(module.path, dll_path, ec)) {
+            return true;
+        }
+    }
+    return false;
+}
 
 }
 
@@ -26,6 +43,15 @@ std::expected<void, Error> inject_dll(DWORD pid, const std::filesystem::path& dl
         FALSE, pid));
     if (!process) {
         return std::unexpected(last_error(Step::OpenProcess));
+    }
+
+    const auto already_loaded = is_loaded(pid, *resolved);
+    if (!already_loaded) {
+        return std::unexpected(already_loaded.error());
+    }
+    if (*already_loaded) {
+        return std::unexpected(Error(Step::CheckModules,
+            L"the DLL is already loaded in the target process"));
     }
 
     const HMODULE kernel32 = GetModuleHandleW(L"kernel32.dll");
@@ -74,6 +100,15 @@ std::expected<void, Error> inject_dll(DWORD pid, const std::filesystem::path& dl
     }
     if (exit_code == 0) {
         return std::unexpected(Error(Step::LoadDll, L"the target process could not load the DLL"));
+    }
+
+    const auto confirmed = is_loaded(pid, *resolved);
+    if (!confirmed) {
+        return std::unexpected(confirmed.error());
+    }
+    if (!*confirmed) {
+        return std::unexpected(Error(Step::CheckModules,
+            L"the DLL is not in the target process after injection"));
     }
     return {};
 }

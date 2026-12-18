@@ -1,5 +1,6 @@
 #include <horizon/injector.hpp>
 #include <horizon/unique_handle.hpp>
+#include <horizon/dll.hpp>
 
 #include <string>
 
@@ -13,6 +14,11 @@ constexpr DWORD load_timeout_ms = 10'000;
 
 std::expected<void, Error> inject_dll(DWORD pid, const std::filesystem::path& dll_path)
 {
+    const auto resolved = resolve_dll_path(dll_path.native());
+    if (!resolved) {
+        return std::unexpected(resolved.error());
+    }
+
     const UniqueHandle process(OpenProcess(
         PROCESS_CREATE_THREAD | PROCESS_QUERY_INFORMATION
             | PROCESS_VM_OPERATION | PROCESS_VM_WRITE | PROCESS_VM_READ,
@@ -27,7 +33,7 @@ std::expected<void, Error> inject_dll(DWORD pid, const std::filesystem::path& dl
         return std::unexpected(last_error(Step::FindLoadLibrary));
     }
 
-    const std::wstring& path = dll_path.native();
+    const std::wstring& path = resolved->native();
     const SIZE_T size = (path.size() + 1) * sizeof(wchar_t);
 
     void* remote_path = VirtualAllocEx(

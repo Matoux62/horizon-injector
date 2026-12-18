@@ -107,17 +107,12 @@ int run_list()
 // Returns: the exit code: 0 if the DLL was loaded, 1 otherwise.
 int run_inject(DWORD pid, std::wstring_view dll_argument)
 {
-    const auto dll = horizon::resolve_dll_path(dll_argument);
-    if (!dll) {
-        std::wcerr << L"error: " << dll.error().format() << L"\n";
-        return 1;
-    }
-    const auto injected = horizon::inject_dll(pid, *dll);
+    const auto injected = horizon::inject_dll(pid, dll_argument);
     if (!injected) {
         std::wcerr << L"error: " << injected.error().format() << L"\n";
         return 1;
     }
-    std::wcout << L"injected " << dll->wstring() << L" into PID " << pid << L"\n";
+    std::wcout << L"injected " << dll_argument << L" into PID " << pid << L"\n";
     return 0;
 }
 

@@ -22,6 +22,7 @@ enum class Step
     GetExitCode,
     LoadDll,
     CheckModules,
+    CheckArchitecture,
 };
 
 std::wstring_view to_string(Step step) noexcept;

@@ -20,6 +20,7 @@ std::wstring_view to_string(Step step) noexcept
         case Step::GetExitCode:    return L"GetExitCodeThread";
         case Step::LoadDll:        return L"LoadLibraryW";
         case Step::CheckModules:   return L"CheckModules";
+        case Step::CheckArchitecture: return L"CheckArchitecture";
     }
     return L"Unknown";
 }

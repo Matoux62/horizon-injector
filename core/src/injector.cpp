@@ -1,5 +1,6 @@
 #include <horizon/injector.hpp>
 
+#include "architecture.hpp"
 #include "dll.hpp"
 #include "module.hpp"
 #include "unique_handle.hpp"
@@ -37,12 +38,29 @@ std::expected<void, Error> inject_dll(DWORD pid, const std::filesystem::path& dl
         return std::unexpected(resolved.error());
     }
 
+    const auto x64_dll = is_x64_dll(*resolved);
+    if (!x64_dll) {
+        return std::unexpected(x64_dll.error());
+    }
+    if (!*x64_dll) {
+        return std::unexpected(Error(Step::CheckArchitecture, L"the DLL is not 64-bit (x64)"));
+    }
+
     const UniqueHandle process(OpenProcess(
         PROCESS_CREATE_THREAD | PROCESS_QUERY_INFORMATION
             | PROCESS_VM_OPERATION | PROCESS_VM_WRITE | PROCESS_VM_READ,
         FALSE, pid));
     if (!process) {
         return std::unexpected(last_error(Step::OpenProcess));
+    }
+
+    const auto x64_process = is_x64_process(process.get());
+    if (!x64_process) {
+        return std::unexpected(x64_process.error());
+    }
+    if (!*x64_process) {
+        return std::unexpected(Error(Step::CheckArchitecture,
+            L"the target process is not 64-bit (x64)"));
     }
 
     const auto already_loaded = is_loaded(pid, *resolved);

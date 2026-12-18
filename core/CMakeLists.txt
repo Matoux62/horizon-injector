@@ -4,6 +4,7 @@ add_library(horizon_core STATIC
     src/process.cpp
     src/module.cpp
     src/dll.cpp
+    src/architecture.cpp
     src/injector.cpp
 )
 target_include_directories(horizon_core PUBLIC include)

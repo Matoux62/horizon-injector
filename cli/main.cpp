@@ -12,6 +12,11 @@
 
 namespace {
 
+constexpr int exit_ok = 0;
+constexpr int exit_usage = 1;
+constexpr int exit_target = 2;
+constexpr int exit_failed = 3;
+
 // Prints the version and the command-line help.
 // Takes:   out - the stream to write to (std::wcout or std::wcerr).
 // Returns: nothing.
@@ -26,12 +31,12 @@ void print_usage(std::wostream& out)
 
 // Reports a command-line mistake on stderr, followed by the help.
 // Takes:   message - the text describing the mistake.
-// Returns: 1, the exit code for a failure.
+// Returns: exit_usage.
 int usage_error(std::wstring_view message)
 {
     std::wcerr << L"error: " << message << L"\n\n";
     print_usage(std::wcerr);
-    return 1;
+    return exit_usage;
 }
 
 // Converts text to a PID, accepting decimal digits only.
@@ -85,39 +90,39 @@ std::optional<DWORD> find_target(std::wstring_view name)
 
 // Prints the PID and name of every running process (--list).
 // Takes:   nothing.
-// Returns: the exit code: 0 on success, 1 if listing fails.
+// Returns: exit_ok, or exit_failed if listing fails.
 int run_list()
 {
     const auto processes = horizon::list_processes();
     if (!processes) {
         std::wcerr << L"error: " << processes.error().format() << L"\n";
-        return 1;
+        return exit_failed;
     }
     for (const auto& process : *processes) {
         std::wcout << process.pid << L"\t" << process.name << L"\n";
     }
-    return 0;
+    return exit_ok;
 }
 
 // Injects the DLL into the target process and prints the result.
 // Takes:   pid - the target process; dll_argument - the DLL path typed by the user.
-// Returns: the exit code: 0 if the DLL was loaded, 1 otherwise.
+// Returns: exit_ok if the DLL was loaded, exit_failed otherwise.
 int run_inject(DWORD pid, std::wstring_view dll_argument)
 {
     const auto injected = horizon::inject_dll(pid, dll_argument);
     if (!injected) {
         std::wcerr << L"error: " << injected.error().format() << L"\n";
-        return 1;
+        return exit_failed;
     }
     std::wcout << L"injected " << dll_argument << L" into PID " << pid << L"\n";
-    return 0;
+    return exit_ok;
 }
 
 }
 
 // Entry point: recognizes the command and calls the matching function.
 // Takes:   argc - the number of arguments; argv - the arguments (argv[0] is the program).
-// Returns: the exit code: 0 on success, 1 on failure.
+// Returns: one of the exit_* codes.
 int wmain(int argc, wchar_t* argv[])
 {
     _setmode(_fileno(stdout), _O_U16TEXT);
@@ -131,7 +136,7 @@ int wmain(int argc, wchar_t* argv[])
 
     if (argc == 2 && first == L"--help") {
         print_usage(std::wcout);
-        return 0;
+        return exit_ok;
     }
     if (argc == 2 && first == L"--list") {
         return run_list();
@@ -146,7 +151,7 @@ int wmain(int argc, wchar_t* argv[])
     if (argc == 3 && !first.starts_with(L"--")) {
         const auto pid = find_target(first);
         if (!pid) {
-            return 1;
+            return exit_target;
         }
         return run_inject(*pid, argv[2]);
     }
